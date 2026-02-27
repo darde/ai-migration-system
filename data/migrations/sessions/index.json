@@ -1,0 +1,26 @@
+[
+  {
+    "id": "8d51c418-93f6-4881-b534-19b02fb213d3",
+    "type": "react-to-vuejs",
+    "status": "failed",
+    "sourcePath": "/Users/pablodarde/Learning/Taller/todo",
+    "createdAt": 1772201860934,
+    "completedAt": 1772202071345
+  },
+  {
+    "id": "e1cc0fa9-92c3-4533-a7f7-6668a2e7c1d8",
+    "type": "react-to-vuejs",
+    "status": "completed",
+    "sourcePath": "/Users/pablodarde/Learning/Taller/todo",
+    "createdAt": 1772202296635,
+    "completedAt": 1772202460447
+  },
+  {
+    "id": "bb386878-561f-4064-8a89-138206744972",
+    "type": "react-to-vuejs",
+    "status": "completed",
+    "sourcePath": "/Users/pablodarde/Learning/Taller/todo",
+    "createdAt": 1772202510167,
+    "completedAt": 1772203153224
+  }
+]

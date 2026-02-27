@@ -1,0 +1,22 @@
+{
+  "name": "taller-migration-workflow-system",
+  "version": "1.0.0",
+  "description": "Multi-agent code migration system powered by Claude",
+  "main": "dist/index.js",
+  "bin": {
+    "mws": "dist/index.js"
+  },
+  "scripts": {
+    "build": "tsc",
+    "dev": "ts-node src/index.ts",
+    "start": "node dist/index.js"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^0.39.0"
+  },
+  "devDependencies": {
+    "@types/node": "^20.0.0",
+    "ts-node": "^10.9.0",
+    "typescript": "^5.4.0"
+  }
+}

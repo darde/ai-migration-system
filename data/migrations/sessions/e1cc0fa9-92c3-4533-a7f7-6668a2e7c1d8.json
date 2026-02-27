@@ -1,0 +1,162 @@
+{
+  "id": "e1cc0fa9-92c3-4533-a7f7-6668a2e7c1d8",
+  "type": "react-to-vuejs",
+  "sourcePath": "/Users/pablodarde/Learning/Taller/todo",
+  "outputPath": "/Users/pablodarde/Learning/Taller/todo-vue",
+  "status": "completed",
+  "createdAt": 1772202296635,
+  "updatedAt": 1772202460447,
+  "plan": {
+    "id": "8552622b-4e5f-4862-8cae-4d575e227c7b",
+    "sessionId": "e1cc0fa9-92c3-4533-a7f7-6668a2e7c1d8",
+    "steps": [
+      {
+        "id": "60b6f6ce-a7d0-41b9-9ec3-1c2dc175de3c",
+        "order": 1,
+        "title": "Remove React dependencies",
+        "description": "Remove React-specific packages from package.json: react, react-dom, react-scripts, react-router-dom, @types/react, @types/react-dom, and any React-ecosystem libraries (e.g. redux, react-redux). This clears the slate for Vue installation.",
+        "filePath": "package.json",
+        "action": "remove-dependency",
+        "dependsOn": [],
+        "status": "pending"
+      },
+      {
+        "id": "154c9ad7-5209-4d52-888e-1028d1aa0d8e",
+        "order": 2,
+        "title": "Convert global CSS / reset stylesheet",
+        "description": "Migrate src/index.css (or App.css global resets) to a Vue-compatible global stylesheet. Remove any CSS-in-JS or emotion/styled-components artifacts. Ensure the file will be imported in main.js rather than index.js.",
+        "filePath": "src/index.css",
+        "action": "transform-file",
+        "dependsOn": [],
+        "status": "pending"
+      },
+      {
+        "id": "017d56e1-c10e-4e6c-b4d7-c6b7bb2cc345",
+        "order": 3,
+        "title": "Convert shared utility helpers",
+        "description": "Migrate src/utils/helpers.js (pure JS utility functions). Remove any React-specific imports (e.g. hooks used inside utilities). These are framework-agnostic and safe to migrate first as many components depend on them.",
+        "filePath": "src/utils/helpers.js",
+        "action": "transform-file",
+        "dependsOn": [],
+        "status": "pending"
+      },
+      {
+        "id": "bd090925-ab79-4cb9-a5b6-2952da3ff0ca",
+        "order": 4,
+        "title": "Convert API service layer",
+        "description": "Migrate src/services/api.js. Replace any React-specific patterns (e.g. hooks-based fetching) with plain async/await service functions compatible with Vue's Composition API or Options API. Axios/fetch calls remain largely unchanged.",
+        "filePath": "src/services/api.js",
+        "action": "transform-file",
+        "dependsOn": [],
+        "status": "pending"
+      },
+      {
+        "id": "113b984e-03eb-4d18-a647-60cba78b0ad1",
+        "order": 5,
+        "title": "Convert state management store (Redux → Pinia)",
+        "description": "Migrate src/store/index.js from Redux (or Context API) to a Pinia store. Map Redux actions/reducers to Pinia actions, Redux selectors to Pinia getters, and Redux state shape to Pinia state(). Each Redux slice should become a separate Pinia store module.",
+        "filePath": "src/store/index.js",
+        "action": "transform-file",
+        "dependsOn": [
+          "017d56e1-c10e-4e6c-b4d7-c6b7bb2cc345",
+          "bd090925-ab79-4cb9-a5b6-2952da3ff0ca"
+        ],
+        "status": "pending"
+      },
+      {
+        "id": "b6d9887c-add7-42cc-be96-aa6e1740a44a",
+        "order": 6,
+        "title": "Convert routing configuration (React Router → Vue Router)",
+        "description": "Migrate src/router/index.js from react-router-dom to vue-router. Convert &lt;Route&gt; JSX definitions to a routes array of { path, component } objects. Replace useNavigate with useRouter(), useParams with useRoute().params, and &lt;Link&gt; with &lt;RouterLink&gt;.",
+        "filePath": "src/router/index.js",
+        "action": "transform-file",
+        "dependsOn": [
+          "017d56e1-c10e-4e6c-b4d7-c6b7bb2cc345"
+        ],
+        "status": "pending"
+      },
+      {
+        "id": "2d9afdeb-8a4b-45c3-9c19-c02c858fca7a",
+        "order": 7,
+        "title": "Convert shared UI components to .vue SFCs",
+        "description": "Migrate src/components/index.js and all shared presentational components (Button, Input, Modal, etc.) from .jsx to .vue Single File Components. Replace JSX with &lt;template&gt;, convert props/PropTypes to Vue defineProps(), replace className with class, and convert event handlers (onClick → @click).",
+        "filePath": "src/components/index.js",
+        "action": "transform-file",
+        "dependsOn": [
+          "017d56e1-c10e-4e6c-b4d7-c6b7bb2cc345",
+          "bd090925-ab79-4cb9-a5b6-2952da3ff0ca",
+          "154c9ad7-5209-4d52-888e-1028d1aa0d8e"
+        ],
+        "status": "pending"
+      },
+      {
+        "id": "89358ed0-8668-44ba-b68e-4ef14190a2d0",
+        "order": 8,
+        "title": "Convert page-level components to .vue SFCs",
+        "description": "Migrate src/pages/index.js and all page components (Home, Dashboard, Profile, etc.) from .jsx to .vue SFCs. Convert useState → ref()/reactive(), useEffect → onMounted()/watch(), useSelector → Pinia store access, and useDispatch → store actions. Replace react-router hooks with vue-router equivalents.",
+        "filePath": "src/pages/index.js",
+        "action": "transform-file",
+        "dependsOn": [
+          "2d9afdeb-8a4b-45c3-9c19-c02c858fca7a",
+          "113b984e-03eb-4d18-a647-60cba78b0ad1",
+          "b6d9887c-add7-42cc-be96-aa6e1740a44a"
+        ],
+        "status": "pending"
+      },
+      {
+        "id": "9bfb0c06-4e4a-4096-ae0c-67689b6a4384",
+        "order": 9,
+        "title": "Convert App root component to App.vue",
+        "description": "Migrate src/App.jsx → src/App.vue. Replace the React Router &lt;BrowserRouter&gt;/&lt;Routes&gt; shell with &lt;RouterView /&gt;. Remove React.StrictMode wrapper. Add &lt;RouterLink&gt; navigation. Register the Pinia store and Vue Router in this component's context if not done in main.js.",
+        "filePath": "src/App.vue",
+        "action": "transform-file",
+        "dependsOn": [
+          "89358ed0-8668-44ba-b68e-4ef14190a2d0",
+          "b6d9887c-add7-42cc-be96-aa6e1740a44a",
+          "113b984e-03eb-4d18-a647-60cba78b0ad1"
+        ],
+        "status": "pending"
+      },
+      {
+        "id": "d2011fa7-a9da-402f-a9ae-7269f714ed30",
+        "order": 10,
+        "title": "Replace Create React App config with Vite + Vue config",
+        "description": "Delete react-scripts configuration and create vite.config.js. Add @vitejs/plugin-vue, configure resolve aliases (@ → src/), set build output directory. Update .env variable prefixes from REACT_APP_ to VITE_. Also update index.html to remove %PUBLIC_URL% and add &lt;div id=\"app\"&gt; as mount point.",
+        "filePath": "vite.config.js",
+        "action": "create-file",
+        "dependsOn": [],
+        "status": "pending"
+      },
+      {
+        "id": "7df3eb7d-a711-4921-ab30-7115823381e6",
+        "order": 11,
+        "title": "Replace React entry point with Vue main.js",
+        "description": "Replace src/index.js (ReactDOM.render / createRoot) with src/main.js using Vue's createApp(). Register vue-router (useRouter), pinia (createPinia), import global CSS, and mount the app to #app. Delete the old index.js afterward.",
+        "filePath": "src/main.js",
+        "action": "create-file",
+        "dependsOn": [
+          "9bfb0c06-4e4a-4096-ae0c-67689b6a4384",
+          "154c9ad7-5209-4d52-888e-1028d1aa0d8e",
+          "d2011fa7-a9da-402f-a9ae-7269f714ed30"
+        ],
+        "status": "pending"
+      },
+      {
+        "id": "c311c1f7-4e06-4678-8807-9b06aca75df5",
+        "order": 12,
+        "title": "Install Vue dependencies and update package.json scripts",
+        "description": "Add Vue ecosystem packages to package.json: vue@3, vue-router@4, pinia, @vitejs/plugin-vue, vite. Update scripts: replace react-scripts start/build/test with vite dev, vite build, vitest. Add vue-tsc for type checking if TypeScript is used. This step must come last as it depends on all previous decisions.",
+        "filePath": "package.json",
+        "action": "add-dependency",
+        "dependsOn": [
+          "60b6f6ce-a7d0-41b9-9ec3-1c2dc175de3c",
+          "7df3eb7d-a711-4921-ab30-7115823381e6",
+          "d2011fa7-a9da-402f-a9ae-7269f714ed30"
+        ],
+        "status": "pending"
+      }
+    ],
+    "estimatedStepCount": 12,
+    "createdAt": 1772202383932
+  }
+}

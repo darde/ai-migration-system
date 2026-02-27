@@ -1,0 +1,15 @@
+import type { MigrationSession, VerificationResult } from "../types/migration.types";
+import type { SessionSummary } from "../types/memory.types";
+export declare function printBanner(): void;
+export declare function printSessionInfo(session: MigrationSession): void;
+export declare function printPhaseHeader(phaseNum: number, total: number, label: string): void;
+export declare function printSuccess(msg: string): void;
+export declare function printWarning(msg: string): void;
+export declare function printError(msg: string): void;
+export declare function printStepProgress(current: number, total: number, label: string, status: "done" | "in-progress" | "failed"): void;
+export declare function printVerificationResult(result: VerificationResult): void;
+export declare function printSummary(status: "completed" | "failed", durationMs: number, sessionId: string): void;
+export declare function printHistory(sessions: SessionSummary[]): void;
+export declare function printHelp(): void;
+export declare function startSpinner(label: string): void;
+export declare function stopSpinner(): void;
