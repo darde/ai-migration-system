@@ -33,8 +33,11 @@ export class Orchestrator {
     private readonly options: OrchestratorOptions = {}
   ) {
     const agentOpts = { verbose: options.verbose ?? false };
+    // The planner needs more iterations: it adds all steps in one batch call
+    // but may still need several rounds for large codebases.
+    const plannerOpts = { ...agentOpts, maxIterations: 30 };
     this.analyzer = new AnalyzerAgent(client, workingMemory, agentOpts);
-    this.planner = new PlannerAgent(client, workingMemory, agentOpts);
+    this.planner = new PlannerAgent(client, workingMemory, plannerOpts);
     this.executor = new ExecutorAgent(client, workingMemory, agentOpts);
     this.verifier = new VerifierAgent(client, workingMemory, agentOpts);
     this.logger = new Logger("info", options.verbose ?? false);

@@ -87,6 +87,79 @@ export const addStepTool: RegisteredTool = {
   },
 };
 
+export const addStepsBatchTool: RegisteredTool = {
+  definition: {
+    name: "add_steps_batch",
+    description:
+      "Add multiple migration steps to the plan in a single call. " +
+      "Prefer this over add_step when you have more than 2 steps to add — it uses one iteration instead of N.",
+    input_schema: {
+      type: "object" as const,
+      properties: {
+        steps: {
+          type: "array",
+          description: "Array of steps to add",
+          items: {
+            type: "object" as const,
+            properties: {
+              title: { type: "string" },
+              description: { type: "string" },
+              filePath: {
+                type: "string",
+                description: "File this step operates on",
+              },
+              action: {
+                type: "string",
+                enum: [
+                  "transform-file",
+                  "update-imports",
+                  "add-dependency",
+                  "remove-dependency",
+                  "create-file",
+                  "delete-file",
+                  "run-command",
+                ],
+              },
+              dependsOn: {
+                type: "array",
+                items: { type: "string" },
+                description: "IDs of steps that must complete before this one",
+              },
+            },
+            required: ["title", "description", "filePath", "action"],
+          },
+        },
+      },
+      required: ["steps"],
+    },
+  },
+  handler: async (input: Record<string, unknown>, ctx: ToolContext) => {
+    const plan = ctx.workingMemory.get<MigrationPlan>("migrationPlan");
+    if (!plan) throw new Error("No plan initialized. Call create_plan first.");
+
+    const rawSteps = input.steps as Array<Record<string, unknown>>;
+    const added: Array<{ stepId: string; order: number; title: string }> = [];
+
+    for (const raw of rawSteps) {
+      const step: MigrationStep = {
+        id: randomUUID(),
+        order: plan.steps.length + 1,
+        title: raw.title as string,
+        description: raw.description as string,
+        filePath: raw.filePath as string,
+        action: raw.action as StepAction,
+        dependsOn: (raw.dependsOn as string[]) ?? [],
+        status: "pending",
+      };
+      plan.steps.push(step);
+      added.push({ stepId: step.id, order: step.order, title: step.title });
+    }
+
+    ctx.workingMemory.set("migrationPlan", plan);
+    return { added, totalSteps: plan.steps.length };
+  },
+};
+
 export const setDependenciesTool: RegisteredTool = {
   definition: {
     name: "set_dependencies",

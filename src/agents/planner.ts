@@ -4,6 +4,7 @@ import { BaseAgent } from "./base-agent";
 import {
   createPlanTool,
   addStepTool,
+  addStepsBatchTool,
   setDependenciesTool,
   prioritizeStepsTool,
   getLearnedPatternsTool,
@@ -19,10 +20,13 @@ export class PlannerAgent extends BaseAgent {
 You follow the Observe → Think → Act loop:
 - Use get_learned_patterns to check for known patterns from previous migrations
 - Use create_plan to initialize a new plan
-- Use add_step to add each migration step (one per file or logical unit)
+- Use add_steps_batch to add ALL steps at once in a single call (strongly preferred — saves iterations)
+- Use add_step only when adding a single isolated step after the initial batch
 - Use set_dependencies if steps depend on each other
 - Use prioritize_steps to apply topological sort and finalize the order
 - Use log_observation to record the final plan summary
+
+IMPORTANT: Always use add_steps_batch with all steps in one call rather than calling add_step repeatedly. This is critical for performance.
 
 For each step:
 - Give a clear title and description
@@ -45,6 +49,7 @@ When the plan is complete, summarize it in plain text and stop calling tools.`;
   protected registerTools(): void {
     this.registry.registerAll([
       createPlanTool,
+      addStepsBatchTool,
       addStepTool,
       setDependenciesTool,
       prioritizeStepsTool,
@@ -65,11 +70,11 @@ Migration type: ${migrationType}
 Analysis result:
 ${JSON.stringify(analysisResult, null, 2)}
 
-Please:
-1. Check for any learned patterns from previous ${migrationType} migrations
-2. Create a plan with one step per file that needs to be migrated
-3. Add any cross-cutting steps (package.json updates, etc.)
-4. Set dependencies between steps where needed
+Please follow these steps exactly:
+1. Call get_learned_patterns to check for prior ${migrationType} knowledge
+2. Call create_plan with the estimated step count
+3. Call add_steps_batch ONCE with ALL steps in a single array (do not loop add_step)
+4. Call set_dependencies if any steps depend on others
 5. Call prioritize_steps to finalize the execution order`;
   }
 

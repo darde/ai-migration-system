@@ -1,6 +1,6 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.getLearnedPatternsTool = exports.prioritizeStepsTool = exports.setDependenciesTool = exports.addStepTool = exports.createPlanTool = void 0;
+exports.getLearnedPatternsTool = exports.prioritizeStepsTool = exports.setDependenciesTool = exports.addStepsBatchTool = exports.addStepTool = exports.createPlanTool = void 0;
 const crypto_1 = require("crypto");
 exports.createPlanTool = {
     definition: {
@@ -83,6 +83,75 @@ exports.addStepTool = {
         plan.steps.push(step);
         ctx.workingMemory.set("migrationPlan", plan);
         return { stepId: step.id, order: step.order };
+    },
+};
+exports.addStepsBatchTool = {
+    definition: {
+        name: "add_steps_batch",
+        description: "Add multiple migration steps to the plan in a single call. " +
+            "Prefer this over add_step when you have more than 2 steps to add — it uses one iteration instead of N.",
+        input_schema: {
+            type: "object",
+            properties: {
+                steps: {
+                    type: "array",
+                    description: "Array of steps to add",
+                    items: {
+                        type: "object",
+                        properties: {
+                            title: { type: "string" },
+                            description: { type: "string" },
+                            filePath: {
+                                type: "string",
+                                description: "File this step operates on",
+                            },
+                            action: {
+                                type: "string",
+                                enum: [
+                                    "transform-file",
+                                    "update-imports",
+                                    "add-dependency",
+                                    "remove-dependency",
+                                    "create-file",
+                                    "delete-file",
+                                    "run-command",
+                                ],
+                            },
+                            dependsOn: {
+                                type: "array",
+                                items: { type: "string" },
+                                description: "IDs of steps that must complete before this one",
+                            },
+                        },
+                        required: ["title", "description", "filePath", "action"],
+                    },
+                },
+            },
+            required: ["steps"],
+        },
+    },
+    handler: async (input, ctx) => {
+        const plan = ctx.workingMemory.get("migrationPlan");
+        if (!plan)
+            throw new Error("No plan initialized. Call create_plan first.");
+        const rawSteps = input.steps;
+        const added = [];
+        for (const raw of rawSteps) {
+            const step = {
+                id: (0, crypto_1.randomUUID)(),
+                order: plan.steps.length + 1,
+                title: raw.title,
+                description: raw.description,
+                filePath: raw.filePath,
+                action: raw.action,
+                dependsOn: raw.dependsOn ?? [],
+                status: "pending",
+            };
+            plan.steps.push(step);
+            added.push({ stepId: step.id, order: step.order, title: step.title });
+        }
+        ctx.workingMemory.set("migrationPlan", plan);
+        return { added, totalSteps: plan.steps.length };
     },
 };
 exports.setDependenciesTool = {

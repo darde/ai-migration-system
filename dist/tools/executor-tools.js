@@ -4,6 +4,7 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
 };
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.markStepCompleteTool = exports.runCommandTool = exports.applyTransformTool = exports.writeFileTool = exports.copyFileTool = void 0;
+const path_1 = __importDefault(require("path"));
 const child_process_1 = require("child_process");
 const util_1 = require("util");
 const sdk_1 = __importDefault(require("@anthropic-ai/sdk"));
@@ -211,6 +212,35 @@ exports.markStepCompleteTool = {
         const step = plan.steps.find((s) => s.id === stepId);
         if (!step)
             return { error: `Step not found: ${stepId}` };
+        // Scan the written file for dangling relative imports and warn before
+        // marking complete — so the agent can act on missing assets immediately.
+        const danglingImports = [];
+        try {
+            const content = await (0, file_system_1.readFile)(step.filePath);
+            const namedRe = /from\s+['"](\.[^'"]+)['"]/g;
+            const bareRe = /^import\s+['"](\.[^'"]+)['"]/gm;
+            const importPaths = new Set();
+            let m;
+            while ((m = namedRe.exec(content)) !== null)
+                importPaths.add(m[1]);
+            while ((m = bareRe.exec(content)) !== null)
+                importPaths.add(m[1]);
+            for (const imp of importPaths) {
+                const resolved = path_1.default.resolve(path_1.default.dirname(step.filePath), imp);
+                const candidates = [
+                    resolved,
+                    `${resolved}.ts`, `${resolved}.tsx`,
+                    `${resolved}.js`, `${resolved}.vue`,
+                    `${resolved}/index.ts`,
+                ];
+                const found = await Promise.all(candidates.map(file_system_1.exists));
+                if (!found.some(Boolean))
+                    danglingImports.push(imp);
+            }
+        }
+        catch {
+            // file not yet written or unreadable — skip scan
+        }
         step.status = "completed";
         step.result = {
             success: true,
@@ -219,7 +249,14 @@ exports.markStepCompleteTool = {
         };
         ctx.workingMemory.set("migrationPlan", plan);
         ctx.logger.debug(`Step ${step.order} (${step.title}) marked complete`);
-        return { stepId, status: "completed" };
+        return {
+            stepId,
+            status: "completed",
+            ...(danglingImports.length > 0 && {
+                warning: "Dangling imports detected — these files are referenced but do not exist yet",
+                danglingImports,
+            }),
+        };
     },
 };
 //# sourceMappingURL=executor-tools.js.map

@@ -1,9 +1,10 @@
+import path from "path";
 import { execFile } from "child_process";
 import { promisify } from "util";
 import Anthropic from "@anthropic-ai/sdk";
 import type { RegisteredTool, ToolContext } from "../types/tool.types";
 import type { MigrationPlan, MigrationStep } from "../types/migration.types";
-import { readFile, writeFile } from "../utils/file-system";
+import { exists, readFile, writeFile } from "../utils/file-system";
 import { DEFAULTS } from "../config/defaults";
 
 const execFileAsync = promisify(execFile);
@@ -226,6 +227,33 @@ export const markStepCompleteTool: RegisteredTool = {
     const step = plan.steps.find((s: MigrationStep) => s.id === stepId);
     if (!step) return { error: `Step not found: ${stepId}` };
 
+    // Scan the written file for dangling relative imports and warn before
+    // marking complete — so the agent can act on missing assets immediately.
+    const danglingImports: string[] = [];
+    try {
+      const content = await readFile(step.filePath);
+      const namedRe = /from\s+['"](\.[^'"]+)['"]/g;
+      const bareRe = /^import\s+['"](\.[^'"]+)['"]/gm;
+      const importPaths = new Set<string>();
+      let m;
+      while ((m = namedRe.exec(content)) !== null) importPaths.add(m[1]);
+      while ((m = bareRe.exec(content)) !== null) importPaths.add(m[1]);
+
+      for (const imp of importPaths) {
+        const resolved = path.resolve(path.dirname(step.filePath), imp);
+        const candidates = [
+          resolved,
+          `${resolved}.ts`, `${resolved}.tsx`,
+          `${resolved}.js`, `${resolved}.vue`,
+          `${resolved}/index.ts`,
+        ];
+        const found = await Promise.all(candidates.map(exists));
+        if (!found.some(Boolean)) danglingImports.push(imp);
+      }
+    } catch {
+      // file not yet written or unreadable — skip scan
+    }
+
     step.status = "completed";
     step.result = {
       success: true,
@@ -234,6 +262,14 @@ export const markStepCompleteTool: RegisteredTool = {
     };
     ctx.workingMemory.set("migrationPlan", plan);
     ctx.logger.debug(`Step ${step.order} (${step.title}) marked complete`);
-    return { stepId, status: "completed" };
+
+    return {
+      stepId,
+      status: "completed",
+      ...(danglingImports.length > 0 && {
+        warning: "Dangling imports detected — these files are referenced but do not exist yet",
+        danglingImports,
+      }),
+    };
   },
 };

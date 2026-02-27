@@ -62,8 +62,11 @@ class Orchestrator {
         this.longTermMemory = longTermMemory;
         this.options = options;
         const agentOpts = { verbose: options.verbose ?? false };
+        // The planner needs more iterations: it adds all steps in one batch call
+        // but may still need several rounds for large codebases.
+        const plannerOpts = { ...agentOpts, maxIterations: 30 };
         this.analyzer = new analyzer_1.AnalyzerAgent(client, workingMemory, agentOpts);
-        this.planner = new planner_1.PlannerAgent(client, workingMemory, agentOpts);
+        this.planner = new planner_1.PlannerAgent(client, workingMemory, plannerOpts);
         this.executor = new executor_1.ExecutorAgent(client, workingMemory, agentOpts);
         this.verifier = new verifier_1.VerifierAgent(client, workingMemory, agentOpts);
         this.logger = new logger_1.Logger("info", options.verbose ?? false);

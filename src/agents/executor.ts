@@ -28,7 +28,8 @@ Important rules:
 - Always read the source file first before transforming
 - For CSS, image, font, and other static asset files: use copy_file instead of apply_transform
 - Write output to the outputPath provided in context, preserving the relative directory structure
-- After writing or copying, mark the step as complete
+- After writing or copying, call mark_step_complete
+- If mark_step_complete returns a "danglingImports" warning, immediately use copy_file or write_file to create each missing file before finishing
 - If a transformation fails, mark the step as failed and explain why in plain text
 - Keep transformations minimal and correct — do not over-engineer
 
